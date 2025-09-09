@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Student {
+  id         Int     @id @default(autoincrement())
+  matric     String  @unique
+  name       String?
+  password   String?
+  hasVoted   Boolean @default(false) // optional to keep
+  isAdmin    Boolean @default(false)
+  votes      Vote[]
+}
+
+model Votee {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+  category    String         // NEW: category/position e.g. "President"
+  votes       Vote[]
+}
+
+model Vote {
+  id        Int      @id @default(autoincrement())
+  voterId   Int
+  voteeId   Int
+  category  String   // NEW: store category here for quick grouping / constraints
+  createdAt DateTime @default(now())
+
+  voter Student @relation(fields: [voterId], references: [id])
+  votee Votee   @relation(fields: [voteeId], references: [id])
+
+  @@unique([voterId, category]) // prevents voting more than once per category
+}
